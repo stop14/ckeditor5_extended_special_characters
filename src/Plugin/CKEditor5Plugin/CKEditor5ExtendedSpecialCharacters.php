@@ -134,19 +134,23 @@ class CKEditor5ExtendedSpecialCharacters extends CKEditor5PluginDefault implemen
   }
 
   /**
-   * @param $string
+   * Calculates the character length of a string.
+   *
+   * Uses grapheme_strlen() when available to correctly handle multi-character
+   * emojis. Falls back to mb_strlen() or strlen() otherwise.
+   *
+   * @param string $string
+   *   The string to calculate the length of.
    *
    * @return int
-   *
-   * strlen() returns the number of bytes, not the number of characters.
-   * This method makes multibyte and single byte characters comparable.
-   * @todo: This method fails with multi-character emojis. Look for an
-   *   effective way to make the length of multi-character compariable with
-   *   multibyte and single byte characters.
+   *   The character length of the string.
    */
   private function characterLength($string) {
+    if (function_exists('grapheme_strlen')) {
+      return grapheme_strlen($string) ?: 0;
+    }
 
-    return $this->isMultibyte($string) ? (int) mb_strlen($string) : strlen($string);
+    return $this->isMultibyte($string) ? mb_strlen($string) : strlen($string);
   }
 
 }
